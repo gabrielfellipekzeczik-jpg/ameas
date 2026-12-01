@@ -68,14 +68,19 @@ export function readPixCode(raw: string): { amount: number | null } | null {
   return { amount: null };
 }
 
+export const DEFAULT_OPEN_PIX_CODE =
+  "00020126450014br.gov.bcb.pix0114340179760001990205Ameas5204000053039865802BR5925AMEAS_-_ASSOCIACAO_MOVIME6009SAO_ROQUE62290525Hat23dloFTet9HpsAmaStJ6s463048423";
+
 type PixSettings = {
-  pix_key: string; pix_name: string; pix_city: string;
-  pix_25: string; pix_50: string; pix_100: string; pix_200: string;
+  pix_key: string;
+  pix_name: string;
+  pix_city: string;
+  pix_code?: string;
 };
 
-/** Código do valor: o cadastrado no painel, se for válido, ou um gerado na hora. */
-export function pixCodeFor(sc: PixSettings, amount: string) {
-  const saved = { "25": sc.pix_25, "50": sc.pix_50, "100": sc.pix_100, "200": sc.pix_200 }[amount]?.trim();
+/** Código PIX de valor aberto: o cadastrado no painel, se for válido, ou um gerado na hora sem valor fixo. */
+export function openPixCode(sc: PixSettings) {
+  const saved = sc.pix_code?.trim();
   if (saved && readPixCode(saved)) return saved;
-  return buildPixCode({ key: sc.pix_key, name: sc.pix_name, city: sc.pix_city, amount: Number(amount) || 0 });
+  return buildPixCode({ key: sc.pix_key, name: sc.pix_name, city: sc.pix_city });
 }

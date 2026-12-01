@@ -32,7 +32,7 @@ import {
   BUILTIN_PHOTOS, DEFAULT_FIELD_IMAGES, defaultHeroSlides, getHeroSlides, resolveImage,
 } from "@/lib/builtin-images";
 import { STATIC_GALLERY, mergeEventCategories, parseGalleryOrder, sortPhotos } from "@/lib/gallery-static";
-import { pixCodeFor } from "@/lib/pix";
+import { openPixCode } from "@/lib/pix";
 
 const SITE_URL = "https://ameas1.org";
 
@@ -93,8 +93,6 @@ const partners = [
   { slug: "jornal-da-economia", name: "Jornal da Economia",              logo: sponsorJornalEconomiaAsset,  website_url: "" },
 ].map((p) => ({ ...p, remoteLogoUrl: getStorageUrl(`logos/${p.slug}.png`) }));
 
-const donationPresets = [25, 50, 100, 200];
-
 /* ─── Componente principal ─── */
 function AmeasHome() {
   const [sc, setSc] = useState<SiteContent>(defaultSiteContent);
@@ -107,7 +105,6 @@ function AmeasHome() {
   const [selectedImage, setSelectedImage] = useState<{ src: string; alt: string; title: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-  const [donationAmount, setDonationAmount] = useState("50");
   const [volunteerOpen, setVolunteerOpen] = useState(false);
   const [volunteerForm, setVolunteerForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [volunteerSent, setVolunteerSent] = useState(false);
@@ -173,6 +170,8 @@ function AmeasHome() {
 
   const year = useMemo(() => new Date().getFullYear(), []);
 
+  const pixCode = useMemo(() => openPixCode(sc), [sc]);
+
   const copyPix = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
@@ -184,10 +183,9 @@ function AmeasHome() {
   };
 
   /* Já copia o código no clique, enquanto o navegador ainda permite, e abre o QR Code. */
-  const openDonation = (amount = donationAmount) => {
-    setDonationAmount(amount);
+  const openDonation = () => {
     setDonationOpen(true);
-    void copyPix(pixCodeFor(sc, amount));
+    void copyPix(pixCode);
   };
 
   /* ─── RENDER ─── */
@@ -217,7 +215,7 @@ function AmeasHome() {
             <Button asChild size="sm" variant="ghost" className="hidden text-xs text-body hover:text-accent-blue xl:inline-flex">
               <a href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>
             </Button>
-            <Button size="sm" onClick={() => openDonation()}
+            <Button size="sm" onClick={openDonation}
               className="hidden bg-[#d62f21] px-3 text-xs text-white shadow-lg shadow-[#E8392A]/30 hover:bg-[#d62f21]/90 hover:shadow-[#E8392A]/50 xl:inline-flex">
               <Heart className="h-3.5 w-3.5" /> Doar
             </Button>
@@ -240,7 +238,7 @@ function AmeasHome() {
                 </a>
               ))}
               <div className="mt-2 flex gap-2">
-                <Button onClick={() => openDonation()} className="flex-1 bg-[#d62f21] text-xs text-white">
+                <Button onClick={() => { setMenuOpen(false); openDonation(); }} className="flex-1 bg-[#d62f21] text-xs text-white">
                   <Heart className="h-3.5 w-3.5" /> Doar Agora
                 </Button>
                 <Button asChild variant="ghost" size="sm" className="text-soft">
@@ -410,9 +408,9 @@ function AmeasHome() {
             {sc.help_desc && <p className="mt-5 text-lg leading-8 text-body">{sc.help_desc}</p>}
           </div>
 
-          <div className="mt-14 grid items-start gap-6 lg:grid-cols-3">
+          <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-3">
             {/* Seja um parceiro */}
-            <div className="glass neon-border rounded-3xl border border-[#1B4B8A]/20 p-7">
+            <div className="glass neon-border flex flex-col rounded-3xl border border-[#1B4B8A]/20 p-7">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B4B8A]/15 text-accent-blue"><Handshake /></span>
               <p className="mt-4 text-2xl font-black text-foreground">{sc.partner_cta_title}</p>
               <p className="mt-3 text-[15px] leading-7 text-body">{sc.partner_cta_desc}</p>
@@ -421,13 +419,16 @@ function AmeasHome() {
                   <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-blue" />{item}</li>
                 ))}
               </ul>
-              <Button asChild className="mt-6 w-full rounded-2xl bg-[#1B4B8A] text-white hover:bg-[#1B4B8A]/90">
-                <a href={partnerWhatsapp} target="_blank" rel="noreferrer"><MessageCircle /> {sc.partner_cta_button}</a>
-              </Button>
+              <div className="mt-auto pt-6">
+                <Button asChild className="w-full rounded-2xl bg-[#1B4B8A] text-white hover:bg-[#1B4B8A]/90">
+                  <a href={partnerWhatsapp} target="_blank" rel="noreferrer"><MessageCircle /> {sc.partner_cta_button}</a>
+                </Button>
+              </div>
             </div>
 
-            {/* Doação Única */}
-            <div className="relative overflow-hidden rounded-3xl border border-[#1B4B8A]/50 bg-gradient-to-br from-[#1B4B8A] to-[#0d2a52] p-7 shadow-2xl glow-blue backdrop-blur lg:-mt-4">
+            {/* Doação via PIX (valor aberto) */}
+            <div className="relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[#1B4B8A]/50 bg-gradient-to-br from-[#1B4B8A] to-[#0d2a52] p-7 shadow-2xl glow-blue backdrop-blur lg:-my-3">
+              <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#E8392A]/15 blur-3xl" aria-hidden="true" />
               {sc.donation_badge && (
                 <div className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-[#fbbf24] px-3 py-1 text-xs font-black text-[#3b2600]">
                   <Star className="h-3 w-3" /> {sc.donation_badge}
@@ -435,38 +436,71 @@ function AmeasHome() {
               )}
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white"><Gift /></span>
               <p className="mt-4 text-2xl font-black text-white">{sc.donation_title}</p>
-              <p className="mt-1 text-3xl font-black text-white">R$ {donationAmount || "0"}<span className="text-base font-bold text-white/85"> por doação</span></p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {donationPresets.map((v) => (
-                  <button key={v} onClick={() => openDonation(String(v))}
-                    className={`rounded-full border px-4 py-1.5 text-sm font-bold transition-all ${donationAmount === String(v) ? "border-[#f59e0b] bg-[#f59e0b] text-black" : "border-white/40 text-white hover:border-white/60"}`}>
-                    R$ {v}
-                  </button>
-                ))}
+              {sc.donation_desc && <p className="mt-2 text-sm leading-6 text-white/85">{sc.donation_desc}</p>}
+
+              <div className="mt-5 flex flex-col items-center">
+                <button
+                  type="button"
+                  onClick={openDonation}
+                  aria-label="Ampliar QR Code PIX"
+                  title="Clique para ampliar o QR Code"
+                  className="w-44 overflow-hidden rounded-2xl border border-white/25 bg-white p-2.5 shadow-lg transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7eb5f5]"
+                >
+                  <QRCodeSVG
+                    value={pixCode}
+                    size={220}
+                    level="M"
+                    marginSize={1}
+                    title="QR Code PIX de valor aberto para a AMEAS"
+                    className="h-auto w-full"
+                  />
+                </button>
+                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-white/75">
+                  Escaneie ou clique para ampliar
+                </p>
               </div>
-              <div className="mt-4">
-                <label htmlFor="valor-livre" className="text-xs font-bold uppercase text-white/85">Valor livre</label>
-                <input id="valor-livre" inputMode="numeric" maxLength={7} value={donationAmount}
-                  onChange={(e) => setDonationAmount(e.target.value.replace(/\D/g, ""))} placeholder="Digite o valor"
-                  className="mt-2 w-full rounded-2xl border border-white/20 bg-white/15 px-4 py-2 text-base font-bold text-white placeholder:text-white/70 focus:outline-none focus:ring-2 focus:ring-[#7eb5f5]" />
+
+              <div className="mt-4 min-w-0 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/80">PIX copia e cola</p>
+                <p className="mt-1 select-all truncate font-mono text-xs text-white/95" title={pixCode}>{pixCode}</p>
               </div>
-              <Button onClick={() => openDonation()} className="mt-5 w-full rounded-2xl bg-[#d62f21] text-white shadow-lg shadow-[#E8392A]/30 hover:bg-[#d62f21]/90">
-                <Heart /> Doar R$ {donationAmount || "0"} via PIX
-              </Button>
-              <p className="mt-3 text-center text-xs text-white/85">{sc.pix_bank} · Ag. {sc.pix_agency} · CC {sc.pix_account}</p>
+
+              <div className="mt-auto pt-4">
+                <Button
+                  onClick={() => copyPix(pixCode)}
+                  className={`w-full rounded-2xl text-white shadow-lg ${
+                    copied
+                      ? "bg-[#047857] shadow-[#047857]/30 hover:bg-[#047857]/90"
+                      : "bg-[#d62f21] shadow-[#E8392A]/30 hover:bg-[#d62f21]/90"
+                  }`}
+                >
+                  {copied ? <><CheckCircle2 /> Código PIX copiado!</> : <><Copy /> Copiar PIX copia e cola</>}
+                </Button>
+                <p className="mt-3 text-center text-xs leading-5 text-white/85">
+                  PIX CNPJ {sc.pix_key}<br />
+                  {sc.pix_bank} · Ag. {sc.pix_agency} · CC {sc.pix_account}
+                </p>
+              </div>
             </div>
 
             {/* Voluntário */}
-            <div className="glass neon-border rounded-3xl border border-[#E8392A]/20 p-7">
+            <div className="glass neon-border flex flex-col rounded-3xl border border-[#E8392A]/20 p-7">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8392A]/15 text-accent-red"><HandHeart /></span>
               <p className="mt-4 text-2xl font-black text-foreground">{sc.volunteer_title}</p>
               <p className="mt-3 text-[15px] leading-7 text-body">{sc.volunteer_desc}</p>
-              <Button onClick={() => setVolunteerOpen(true)} className="mt-6 w-full rounded-2xl bg-[#d62f21] text-white hover:bg-[#d62f21]/90">
-                <MessageCircle /> Quero ser voluntário(a)
-              </Button>
-              <Button asChild variant="outline" className="mt-3 w-full rounded-2xl border-accent-blue/50 text-accent-blue hover:bg-[#1B4B8A]/10">
-                <a href={whatsappUrl} target="_blank" rel="noreferrer"><Clock /> Falar no WhatsApp</a>
-              </Button>
+              <ul className="mt-5 space-y-3 text-sm text-body">
+                {[sc.vol1_title, sc.vol2_title, sc.vol4_title].filter(Boolean).map((item) => (
+                  <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-red" />{item}</li>
+                ))}
+              </ul>
+              <div className="mt-auto space-y-3 pt-6">
+                <Button onClick={() => setVolunteerOpen(true)} className="w-full rounded-2xl bg-[#d62f21] text-white hover:bg-[#d62f21]/90">
+                  <MessageCircle /> Quero ser voluntário(a)
+                </Button>
+                <Button asChild variant="outline" className="w-full rounded-2xl border-accent-blue/50 text-accent-blue hover:bg-[#1B4B8A]/10">
+                  <a href={whatsappUrl} target="_blank" rel="noreferrer"><Clock /> Falar no WhatsApp</a>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -671,7 +705,7 @@ function AmeasHome() {
             <p className="font-black text-foreground">Doações</p>
             <p>PIX CNPJ {sc.pix_key}</p>
             <p>{sc.pix_bank} · Ag. {sc.pix_agency} · CC {sc.pix_account}</p>
-            <Button onClick={() => openDonation()} className="rounded-2xl bg-[#d62f21] text-white shadow-md shadow-[#E8392A]/25 hover:bg-[#d62f21]/90">
+            <Button onClick={openDonation} className="rounded-2xl bg-[#d62f21] text-white shadow-md shadow-[#E8392A]/25 hover:bg-[#d62f21]/90">
               <Heart /> Doar Agora
             </Button>
           </div>
@@ -682,14 +716,14 @@ function AmeasHome() {
       </footer>
 
       {/* Botão flutuante */}
-      <Button onClick={() => openDonation()}
+      <Button onClick={openDonation}
         className="fixed bottom-5 right-5 z-40 h-14 rounded-full bg-[#d62f21] px-5 text-white shadow-xl shadow-[#E8392A]/30 donation-pulse hover:bg-[#d62f21]/90 hover:shadow-[#E8392A]/50"
         aria-label="Fazer doação">
         <Heart /> Fazer Doação
       </Button>
 
       {/* ══ MODAL: DOAÇÃO ══ */}
-      <DonationDialog open={donationOpen} onOpenChange={setDonationOpen} copied={copied} onCopyPix={copyPix} sc={sc} whatsappUrl={whatsappUrl} donationAmount={donationAmount} onAmountChange={(v) => { setDonationAmount(v); setCopied(false); }} />
+      <DonationDialog open={donationOpen} onOpenChange={setDonationOpen} copied={copied} onCopyPix={copyPix} pixCode={pixCode} sc={sc} whatsappUrl={whatsappUrl} />
 
       {/* ══ MODAL: VOLUNTÁRIO ══ */}
       <Dialog open={volunteerOpen} onOpenChange={setVolunteerOpen}>
@@ -763,14 +797,11 @@ function AmeasHome() {
 
 /* ─── Sub-componentes ─── */
 
-function DonationDialog({ open, onOpenChange, copied, onCopyPix, sc, whatsappUrl, donationAmount, onAmountChange }: {
+function DonationDialog({ open, onOpenChange, copied, onCopyPix, pixCode, sc, whatsappUrl }: {
   open: boolean; onOpenChange: (o: boolean) => void;
   copied: boolean; onCopyPix: (code: string) => void;
-  sc: SiteContent; whatsappUrl: string; donationAmount: string; onAmountChange: (v: string) => void;
+  pixCode: string; sc: SiteContent; whatsappUrl: string;
 }) {
-  const amount = Number(donationAmount) || 0;
-  const pixCode = useMemo(() => pixCodeFor(sc, donationAmount), [sc, donationAmount]);
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-auto rounded-3xl border border-[#1B4B8A]/20 bg-card/95 backdrop-blur">
@@ -778,41 +809,47 @@ function DonationDialog({ open, onOpenChange, copied, onCopyPix, sc, whatsappUrl
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Heart className="text-accent-red" /> <span className="gradient-text">Apoie a AMEAS</span>
           </DialogTitle>
-          <DialogDescription className="text-soft">Sua doação fortalece esporte adaptado, inclusão e acolhimento.</DialogDescription>
+          <DialogDescription className="text-soft">
+            Doação via PIX de valor aberto — escolha o valor diretamente no app do seu banco.
+          </DialogDescription>
         </DialogHeader>
         {copied && (
           <p role="status" className="flex items-center gap-2 rounded-2xl border border-[#047857]/30 bg-[#047857]/10 px-4 py-2.5 text-sm font-bold text-accent-green">
             <CheckCircle2 className="h-4 w-4 shrink-0" /> Código PIX copiado! Cole no app do banco ou escaneie o QR Code.
           </p>
         )}
-        <div className="grid gap-5 sm:grid-cols-[0.9fr_1.1fr]">
-          {/* QR Code do valor escolhido */}
+        <div className="grid items-center gap-5 sm:grid-cols-[0.88fr_1.12fr]">
+          {/* QR Code PIX de valor aberto */}
           <div className="mx-auto w-full max-w-52">
-            <div className="overflow-hidden rounded-2xl border border-[#1B4B8A]/20 bg-white p-2 shadow-lg">
-              <QRCodeSVG value={pixCode} size={256} level="M" marginSize={2} title={`QR Code PIX de ${amount ? `R$ ${amount}` : "valor livre"} para a AMEAS`} className="h-auto w-full" />
+            <div className="overflow-hidden rounded-2xl border border-[#1B4B8A]/20 bg-white p-2.5 shadow-lg">
+              <QRCodeSVG value={pixCode} size={256} level="M" marginSize={2} title="QR Code PIX de valor aberto para a AMEAS" className="h-auto w-full" />
             </div>
-            <p className="mt-2 text-center text-xs font-bold uppercase text-soft">
-              {amount ? `Escaneie para doar R$ ${amount}` : "Escaneie e digite o valor no banco"}
+            <p className="mt-2.5 text-center text-xs font-bold uppercase text-soft">
+              Escaneie e digite o valor no banco
             </p>
           </div>
 
           <div className="space-y-3">
-            {/* Valor: muda o QR Code e o código na hora */}
-            <div>
-              <label htmlFor="valor-pix" className="text-xs font-bold uppercase text-soft">Valor da doação (R$)</label>
-              <input id="valor-pix" inputMode="numeric" maxLength={7} value={donationAmount} placeholder="Digite o valor"
-                onChange={(e) => onAmountChange(e.target.value.replace(/\D/g, ""))}
-                className="mt-1.5 w-full rounded-2xl border border-[#1B4B8A]/30 bg-background/30 px-4 py-2 text-lg font-black text-foreground placeholder:text-soft focus:outline-none focus:ring-2 focus:ring-[#7eb5f5]" />
-            </div>
-
             {/* Código copia e cola */}
             <div className="rounded-2xl border border-[#E8392A]/20 bg-[#E8392A]/5 p-3">
-              <p className="mb-1.5 text-xs font-black uppercase text-accent-red">PIX copia e cola</p>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <p className="text-xs font-black uppercase text-accent-red">PIX copia e cola</p>
+                <span className="rounded-full bg-[#1B4B8A]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-accent-blue">
+                  Valor livre
+                </span>
+              </div>
               <p className="max-h-24 select-all overflow-auto break-all font-mono text-[11px] leading-relaxed text-body">{pixCode}</p>
             </div>
 
-            <Button onClick={() => onCopyPix(pixCode)} className="w-full rounded-2xl bg-[#1B4B8A] text-white hover:bg-[#1B4B8A]/90">
-              <Copy /> {copied ? "Copiado ✓" : "Copiar código PIX"}
+            <Button
+              onClick={() => onCopyPix(pixCode)}
+              className={`w-full rounded-2xl text-white ${
+                copied
+                  ? "bg-[#047857] hover:bg-[#047857]/90"
+                  : "bg-[#1B4B8A] hover:bg-[#1B4B8A]/90"
+              }`}
+            >
+              {copied ? <><CheckCircle2 /> Copiado ✓</> : <><Copy /> Copiar código PIX</>}
             </Button>
 
             {/* Dados bancários */}

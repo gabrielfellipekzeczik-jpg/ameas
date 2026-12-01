@@ -46,8 +46,8 @@ const ta = <K extends string>(key: K, label: string, def: string, hint?: string)
   f(key, label, "textarea", def, hint);
 const img = <K extends string>(key: K, label: string, hint?: string) =>
   f(key, label, "image", "", hint);
-const code = <K extends string>(key: K, label: string, hint?: string) =>
-  f(key, label, "code", "", hint);
+const code = <K extends string>(key: K, label: string, def = "", hint?: string) =>
+  f(key, label, "code", def, hint);
 
 const HL = "Parte destacada do título (colorida)";
 
@@ -293,7 +293,7 @@ const _SECTIONS = [
     id: "doacoes",
     label: "Doações e PIX",
     title: "Doações e PIX",
-    desc: "Textos da seção “Como ajudar”, dados bancários e códigos PIX.",
+    desc: "Textos da seção “Como ajudar”, dados bancários e código PIX.",
     groups: [
       {
         title: "Textos da seção “Como ajudar”",
@@ -316,11 +316,16 @@ const _SECTIONS = [
         ],
       },
       {
-        title: "Cartão “Doação única”",
+        title: "Cartão “Doação via PIX”",
         cols: 2,
         fields: [
-          t("donation_title", "Título", "Doação Única"),
-          t("donation_badge", "Selo de destaque", "Mais popular"),
+          t("donation_title", "Título", "Doação via PIX"),
+          t("donation_badge", "Selo de destaque", "Valor livre"),
+          ta(
+            "donation_desc",
+            "Texto de apoio",
+            "Qualquer valor transforma vidas. Escaneie o QR Code ou copie o PIX e escolha o valor no app do seu banco.",
+          ),
         ],
       },
       {
@@ -336,13 +341,15 @@ const _SECTIONS = [
         ],
       },
       {
-        title: "Códigos PIX copia e cola por valor",
-        desc: "Gere cada código no aplicativo do banco e cole aqui. Ao clicar no valor, o site copia o código e abre o QR Code. Se ficar vazio, o código é gerado com a chave PIX.",
+        title: "Código PIX copia e cola (valor aberto)",
+        desc: "Cole aqui o código PIX sem valor fixo gerado no aplicativo do banco. O site exibe o QR Code e copia este código. Se ficar vazio, um código de valor aberto é gerado automaticamente com a chave PIX.",
         fields: [
-          code("pix_25", "R$ 25"),
-          code("pix_50", "R$ 50"),
-          code("pix_100", "R$ 100"),
-          code("pix_200", "R$ 200"),
+          code(
+            "pix_code",
+            "PIX copia e cola (valor aberto)",
+            "00020126450014br.gov.bcb.pix0114340179760001990205Ameas5204000053039865802BR5925AMEAS_-_ASSOCIACAO_MOVIME6009SAO_ROQUE62290525Hat23dloFTet9HpsAmaStJ6s463048423",
+            "Sem valor fixo: quem doa digita o valor desejado no app do banco.",
+          ),
         ],
       },
     ],

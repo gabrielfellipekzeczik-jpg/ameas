@@ -406,19 +406,19 @@ function GroupCard({ group, content, setField, notify }: {
   );
 }
 
-/* Avisa na hora se o código colado está quebrado ou é de outro valor. */
-function PixCodeStatus({ code, expected }: { code: string; expected: number }) {
+/* Avisa na hora se o código colado está quebrado ou tem valor fixo. */
+function PixCodeStatus({ code }: { code: string }) {
   const info = readPixCode(code);
   const problem = !info
     ? "Código inválido ou incompleto. O site vai gerar outro no lugar. Copie de novo do banco."
-    : info.amount !== null && info.amount !== expected
-      ? `Atenção: este código é de R$ ${info.amount.toFixed(2).replace(".", ",")}, não de R$ ${expected},00.`
+    : info.amount !== null
+      ? `Atenção: este código tem valor fixo de R$ ${info.amount.toFixed(2).replace(".", ",")}. Para doação de valor aberto, gere um código sem valor definido no banco.`
       : "";
   return problem
     ? <p role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs font-bold text-[#a3281c]"><AlertCircle className="h-3.5 w-3.5 shrink-0" /> {problem}</p>
     : (
       <p className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-[#0f7a4d]">
-        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Código válido{info?.amount === null ? " (sem valor definido: a pessoa digita no banco)" : ""}
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Código válido (valor aberto: a pessoa escolhe no banco)
       </p>
     );
 }
@@ -442,13 +442,13 @@ function FieldInput({ field, value, onChange, notify }: {
       {field.type === "text" ? (
         <input id={id} className="adm-input" value={value} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <textarea id={id} rows={field.type === "code" ? 2 : 3}
+        <textarea id={id} rows={field.type === "code" ? 3 : 3}
           className={`adm-input ${field.type === "code" ? "adm-code" : ""}`}
           placeholder={field.type === "code" ? "00020126…" : undefined}
           value={value} onChange={(e) => onChange(e.target.value)} />
       )}
       {field.hint && <p className="adm-hint">{field.hint}</p>}
-      {field.type === "code" && value.trim() && <PixCodeStatus code={value} expected={Number(field.key.replace("pix_", ""))} />}
+      {field.type === "code" && value.trim() && <PixCodeStatus code={value} />}
     </div>
   );
 }

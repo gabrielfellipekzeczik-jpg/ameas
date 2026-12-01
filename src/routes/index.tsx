@@ -39,15 +39,30 @@ const SITE_URL = "https://ameas1.org";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AMEAS | Esporte Adaptado e Superação" },
-      { name: "description", content: "Site institucional da AMEAS, associação que promove inclusão, acolhimento e superação por meio do esporte adaptado." },
-      { property: "og:title", content: "AMEAS | Esporte Adaptado e Superação" },
-      { property: "og:description", content: "Site institucional da AMEAS, associação que promove inclusão, acolhimento e superação por meio do esporte adaptado." },
+      { title: "AMEAS São Roque | Esporte Adaptado, Inclusão e Superação" },
+      {
+        name: "description",
+        content:
+          "AMEAS — Associação Movimento Esporte Adaptado e Superação em São Roque (SP). Esporte adaptado, inclusão, acolhimento a famílias atípicas e voluntariado.",
+      },
+      { property: "og:title", content: "AMEAS São Roque | Esporte Adaptado, Inclusão e Superação" },
+      {
+        property: "og:description",
+        content:
+          "AMEAS — Associação Movimento Esporte Adaptado e Superação em São Roque (SP). Esporte adaptado, inclusão, acolhimento a famílias atípicas e voluntariado.",
+      },
+      { property: "og:site_name", content: "AMEAS São Roque" },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: SITE_URL },
+      { property: "og:url", content: `${SITE_URL}/` },
       { property: "og:image", content: `${SITE_URL}/og-ameas.jpg` },
       { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "AMEAS São Roque | Esporte Adaptado, Inclusão e Superação" },
+      {
+        name: "twitter:description",
+        content:
+          "Associação Movimento Esporte Adaptado e Superação em São Roque (SP): esporte adaptado, inclusão e acolhimento.",
+      },
       { name: "twitter:image", content: `${SITE_URL}/og-ameas.jpg` },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
@@ -56,10 +71,28 @@ export const Route = createFileRoute("/")({
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "NGO",
-        name: "AMEAS",
-        alternateName: "Associação Movimento Esporte Adaptado e Superação",
+        name: "AMEAS — Associação Movimento Esporte Adaptado e Superação",
+        alternateName: ["AMEAS", "AMEAS São Roque"],
+        description:
+          "Associação em São Roque (SP) que promove inclusão, autonomia, acolhimento e superação para pessoas com deficiência e famílias atípicas por meio do esporte adaptado.",
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/favicon.png`,
+        image: `${SITE_URL}/og-ameas.jpg`,
+        founder: {
+          "@type": "Person",
+          name: "Karina Meneguini",
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "São Roque",
+          addressRegion: "SP",
+          addressCountry: "BR",
+        },
+        areaServed: {
+          "@type": "City",
+          name: "São Roque",
+        },
+        telephone: "+55-11-99943-3480",
       }),
     }],
   }),

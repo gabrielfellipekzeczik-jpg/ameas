@@ -55,8 +55,8 @@ export const Route = createFileRoute("/")({
       { property: "og:site_name", content: "AMEAS São Roque" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
-      { property: "og:image", content: `${SITE_URL}/og-ameas-v2.jpg` },
-      { property: "og:image:secure_url", content: `${SITE_URL}/og-ameas-v2.jpg` },
+      { property: "og:image", content: `${SITE_URL}/og-ameas-v3.jpg` },
+      { property: "og:image:secure_url", content: `${SITE_URL}/og-ameas-v3.jpg` },
       { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
@@ -69,7 +69,7 @@ export const Route = createFileRoute("/")({
         content:
           "Associação Movimento Esporte Adaptado e Superação em São Roque (SP): esporte adaptado, inclusão e acolhimento.",
       },
-      { name: "twitter:image", content: `${SITE_URL}/og-ameas-v2.jpg` },
+      { name: "twitter:image", content: `${SITE_URL}/og-ameas-v3.jpg` },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [{
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/")({
           "Associação em São Roque (SP) que promove inclusão, autonomia, acolhimento e superação para pessoas com deficiência e famílias atípicas por meio do esporte adaptado.",
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/favicon.png`,
-        image: `${SITE_URL}/og-ameas-v2.jpg`,
+        image: `${SITE_URL}/og-ameas-v3.jpg`,
         founder: {
           "@type": "Person",
           name: "Karina Meneguini",

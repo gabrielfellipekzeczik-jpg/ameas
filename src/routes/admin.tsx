@@ -74,6 +74,7 @@ const defaultPartnerLinks: PartnerLink[] = [
   { slug: "fernando-araujo",    name: "Fernando Araújo Artista Plástico", website_url: "https://www.instagram.com/araujoartistaplastico", sort_order: 8,  published: true },
   { slug: "qualiser",           name: "Qualiser Contabilidade",           website_url: "",                                                sort_order: 9,  published: true },
   { slug: "jornal-da-economia", name: "Jornal da Economia",               website_url: "",                                                sort_order: 10, published: true },
+  { slug: "tosi-isencoes",      name: "Tosi Isenções",                    website_url: "https://www.instagram.com/tosi.isencoes",         sort_order: 11, published: true },
 ];
 
 type DbGalleryItem = {
@@ -153,7 +154,11 @@ export default function AdminPage() {
       setLogos(l);
     });
     supabase.from("ameas_partners").select("slug,name,website_url,sort_order,published").order("sort_order")
-      .then(({ data }) => { if (alive && data?.length) setPartnerLinks(data); });
+      .then(({ data }) => {
+        if (!alive || !data?.length) return;
+        const saved = new Set(data.map((p) => p.slug));
+        setPartnerLinks([...data, ...defaultPartnerLinks.filter((p) => !saved.has(p.slug))]);
+      });
     return () => { alive = false; };
   }, [isLoggedIn]);
 

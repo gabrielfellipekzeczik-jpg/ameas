@@ -27,7 +27,7 @@ const EVENTS: Array<StaticCategory & { short: string }> = [
   { id: "jantar-dia-das-maes",    short: "Jantar Dia das Mães",     label: "Jantar Dia das Mães",                                                        color: "bg-[#be185d] text-white" },
   { id: "feijoada-beneficente",   short: "Feijoada beneficente",    label: "Feijoada beneficente no Empório QN",                                         color: "bg-[#b45309] text-white" },
   { id: "convivencia",            short: "Encontro de convivência", label: "Encontro de convivência",                                                    color: "bg-[#0e7490] text-white" },
-  { id: "esporte-adaptado",       short: "Cross fit adaptado",      label: "Cross fit adaptado",                                                         color: "bg-[#1B4B8A] text-white" },
+  { id: "esporte-adaptado",       short: "Open na CrossFit São Roque", label: "Open na CrossFit São Roque",                                              color: "bg-[#1B4B8A] text-white" },
 ];
 
 export const STATIC_CATEGORIES: StaticCategory[] = [

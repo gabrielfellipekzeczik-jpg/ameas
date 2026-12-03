@@ -23,6 +23,7 @@ import sponsorTiaLinaAsset from "@/assets/sponsor-tia-lina.png";
 import sponsorFernandoAraujoAsset from "@/assets/sponsor-fernando-araujo.png";
 import sponsorQualiserAsset from "@/assets/sponsor-qualiser-contabilidade.png";
 import sponsorJornalEconomiaAsset from "@/assets/sponsor-jornal-da-economia.png";
+import sponsorTosiIsencoesAsset from "@/assets/sponsor-tosi-isencoes.png";
 import {
   defaultSiteContent, getPartnerLinks, getSiteContent, getGalleryCategories, getGalleryItems, getStorageUrl,
   type PartnerLink, type SiteContent, type GalleryCategory,
@@ -54,7 +55,12 @@ export const Route = createFileRoute("/")({
       { property: "og:site_name", content: "AMEAS São Roque" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
-      { property: "og:image", content: `${SITE_URL}/og-ameas.jpg` },
+      { property: "og:image", content: `${SITE_URL}/og-ameas-v2.jpg` },
+      { property: "og:image:secure_url", content: `${SITE_URL}/og-ameas-v2.jpg` },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "AMEAS São Roque — Esporte Adaptado, Inclusão e Superação" },
       { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "AMEAS São Roque | Esporte Adaptado, Inclusão e Superação" },
@@ -63,7 +69,7 @@ export const Route = createFileRoute("/")({
         content:
           "Associação Movimento Esporte Adaptado e Superação em São Roque (SP): esporte adaptado, inclusão e acolhimento.",
       },
-      { name: "twitter:image", content: `${SITE_URL}/og-ameas.jpg` },
+      { name: "twitter:image", content: `${SITE_URL}/og-ameas-v2.jpg` },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [{
@@ -77,7 +83,7 @@ export const Route = createFileRoute("/")({
           "Associação em São Roque (SP) que promove inclusão, autonomia, acolhimento e superação para pessoas com deficiência e famílias atípicas por meio do esporte adaptado.",
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/favicon.png`,
-        image: `${SITE_URL}/og-ameas.jpg`,
+        image: `${SITE_URL}/og-ameas-v2.jpg`,
         founder: {
           "@type": "Person",
           name: "Karina Meneguini",
@@ -122,8 +128,9 @@ const partners = [
   { slug: "emporio-qn",        name: "Empório QN",                       logo: sponsorEmporioQnAsset,       website_url: "" },
   { slug: "tia-lina",          name: "Tia Lina",                         logo: sponsorTiaLinaAsset,         website_url: "https://www.instagram.com/cantinatialina" },
   { slug: "fernando-araujo",   name: "Fernando Araújo Artista Plástico", logo: sponsorFernandoAraujoAsset,  website_url: "https://www.instagram.com/araujoartistaplastico" },
-  { slug: "qualiser",          name: "Qualiser Contabilidade",           logo: sponsorQualiserAsset,        website_url: "" },
-  { slug: "jornal-da-economia", name: "Jornal da Economia",              logo: sponsorJornalEconomiaAsset,  website_url: "" },
+  { slug: "qualiser",           name: "Qualiser Contabilidade",           logo: sponsorQualiserAsset,        website_url: "" },
+  { slug: "jornal-da-economia", name: "Jornal da Economia",               logo: sponsorJornalEconomiaAsset,  website_url: "" },
+  { slug: "tosi-isencoes",      name: "Tosi Isenções",                    logo: sponsorTosiIsencoesAsset,    website_url: "https://www.instagram.com/tosi.isencoes" },
 ].map((p) => ({ ...p, remoteLogoUrl: getStorageUrl(`logos/${p.slug}.png`) }));
 
 /* ─── Componente principal ─── */

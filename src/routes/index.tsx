@@ -2,8 +2,8 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Activity, ArrowRight, CalendarHeart, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
-  Clock, Copy, Gift, HandHeart, Handshake, Heart, LayoutDashboard, MapPin,
+  Activity, ArrowRight, ArrowUpRight, CalendarHeart, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+  Clock, Copy, Gift, Globe, HandHeart, Handshake, Heart, LayoutDashboard, MapPin,
   Menu, MessageCircle, Sparkles, Star, Target,
   Trophy, Users, X,
 } from "lucide-react";
@@ -25,7 +25,7 @@ import sponsorQualiserAsset from "@/assets/sponsor-qualiser-contabilidade.png";
 import sponsorJornalEconomiaAsset from "@/assets/sponsor-jornal-da-economia.png";
 import sponsorTosiIsencoesAsset from "@/assets/sponsor-tosi-isencoes.png";
 import {
-  defaultSiteContent, getPartnerLinks, getSiteContent, getGalleryCategories, getGalleryItems, getStorageUrl,
+  defaultSiteContent, getPartnerLinks, getSiteContent, getGalleryCategories, getGalleryItems,
   type PartnerLink, type SiteContent, type GalleryCategory,
 } from "@/lib/supabase";
 import { getTestimonials, parseStringList, pick, type HeroSlide } from "@/lib/cms-schema";
@@ -131,7 +131,7 @@ const partners = [
   { slug: "qualiser",           name: "Qualiser Contabilidade",           logo: sponsorQualiserAsset,        website_url: "" },
   { slug: "jornal-da-economia", name: "Jornal da Economia",               logo: sponsorJornalEconomiaAsset,  website_url: "" },
   { slug: "tosi-isencoes",      name: "Tosi Isenções",                    logo: sponsorTosiIsencoesAsset,    website_url: "https://www.instagram.com/tosi.isencoes" },
-].map((p) => ({ ...p, remoteLogoUrl: getStorageUrl(`logos/${p.slug}.png`) }));
+];
 
 /* ─── Componente principal ─── */
 function AmeasHome() {
@@ -179,8 +179,8 @@ function AmeasHome() {
   const visiblePartners = partners
     .map((p) => {
       const link = partnerLinks.find((l) => l.slug === p.slug);
-      // Logo: prefer base64 saved from admin, then remote storage URL, then static asset
-      const customLogo = pick(sc, `logo_b64_${p.slug}`) || p.remoteLogoUrl || null;
+      // Logo: prefere a logo salva no painel (logo_b64_<slug>) ou o arquivo local do site
+      const customLogo = pick(sc, `logo_b64_${p.slug}`) || null;
       return { ...p, website_url: link?.website_url || p.website_url, customLogo };
     })
     .filter((p) => !partnerLinks.length || partnerLinks.some((l) => l.slug === p.slug && l.published));
@@ -599,25 +599,60 @@ function AmeasHome() {
           <div className="max-w-3xl">
             {sc.partners_kicker && <span className="section-kicker">{sc.partners_kicker}</span>}
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">{sc.partners_title} <span className="gradient-text">{sc.partners_title_hl}</span></h2>
+            {sc.partners_desc && <p className="mt-4 text-base leading-7 text-body sm:text-lg">{sc.partners_desc}</p>}
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {visiblePartners.map((p) => (
-              <a key={p.name} href={p.website_url || undefined} target={p.website_url ? "_blank" : undefined}
-                rel={p.website_url ? "noreferrer" : undefined}
-                onClick={(e) => !p.website_url && e.preventDefault()}
-                className="glass neon-border group flex flex-col items-center gap-3 rounded-3xl border border-border/40 p-5 text-center transition-all hover:border-[#1B4B8A]/40">
-                <span className="flex h-20 w-full items-center justify-center rounded-2xl bg-white p-2">
-                  <img
-                    src={p.customLogo ?? p.logo}
-                    alt={`Logo de ${p.name}`}
-                    className="h-full w-full object-contain"
-                    loading="lazy"
-                    onError={(e) => { (e.currentTarget as HTMLImageElement).src = p.logo; }}
-                  />
-                </span>
-                <span className="text-xs font-black uppercase leading-snug text-body group-hover:text-accent-blue transition-colors">{p.name}</span>
-              </a>
-            ))}
+            {visiblePartners.map((p) => {
+              const hasLink = Boolean(p.website_url);
+              const isInstagram = /instagram\.com/i.test(p.website_url);
+              const cardContent = (
+                <>
+                  <span className="flex h-20 w-full items-center justify-center overflow-hidden rounded-2xl border border-border/20 bg-white p-2">
+                    <img
+                      src={p.customLogo ?? p.logo}
+                      alt={`Logo de ${p.name}`}
+                      className={`h-full w-full object-contain ${hasLink ? "transition-transform duration-300 group-hover:scale-105" : ""}`}
+                      loading="lazy"
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = p.logo; }}
+                    />
+                  </span>
+                  <span className={`text-xs font-black uppercase leading-snug text-foreground ${hasLink ? "transition-colors group-hover:text-accent-blue" : ""}`}>
+                    {p.name}
+                  </span>
+                  {hasLink && (
+                    <span className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-full border border-[#1B4B8A]/35 bg-[#1B4B8A]/12 px-3 py-1 text-[11px] font-bold text-accent-blue transition-all group-hover:border-[#1B4B8A] group-hover:bg-[#1B4B8A] group-hover:text-white">
+                      {isInstagram ? <InstagramIcon className="h-3.5 w-3.5 shrink-0" /> : <Globe className="h-3.5 w-3.5 shrink-0" />}
+                      <span>{isInstagram ? "Ver Instagram" : "Visitar site"}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  )}
+                </>
+              );
+
+              if (!hasLink) {
+                return (
+                  <div
+                    key={p.name}
+                    className="glass flex flex-col items-center gap-3 rounded-3xl border border-border/40 p-5 text-center"
+                  >
+                    {cardContent}
+                  </div>
+                );
+              }
+
+              return (
+                <a
+                  key={p.name}
+                  href={p.website_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${isInstagram ? "Ver Instagram" : "Visitar site"} de ${p.name} (abre em nova aba)`}
+                  className="glass neon-border group flex cursor-pointer flex-col items-center gap-3 rounded-3xl border border-border/40 p-5 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#1B4B8A]/60 hover:shadow-xl hover:shadow-[#1B4B8A]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7eb5f5]"
+                >
+                  {cardContent}
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>

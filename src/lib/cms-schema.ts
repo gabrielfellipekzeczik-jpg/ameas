@@ -432,6 +432,7 @@ const _SECTIONS = [
           t("partners_kicker", "Etiqueta da seção", "Apoiadores e Patrocinadores"),
           t("partners_title", "Título", "Parceiros que fortalecem cada"),
           t("partners_title_hl", HL, "história de superação."),
+          ta("partners_desc", "Texto de apoio", "Toque ou clique em qualquer parceiro para visitar a página oficial."),
         ],
       },
     ],
